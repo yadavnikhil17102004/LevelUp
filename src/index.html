@@ -39,15 +39,19 @@
         
         <!-- Date Navigation (Daily View) -->
         <div id="date-nav" class="flex items-center justify-between mb-6">
-            <button id="prev-day" class="p-2 hover:bg-slate-700 rounded-full transition-colors text-white">
-                <span class="text-2xl">←</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button id="prev-day" class="p-2 hover:bg-slate-700 rounded-full transition-colors text-white" title="Previous Day">
+                    <span class="text-2xl">←</span>
+                </button>
+                <button id="go-today-btn" class="px-3 py-2 text-sm font-medium rounded-full bg-slate-700 hover:bg-indigo-600 transition-colors" title="Jump to Today">Today</button>
+                <button id="next-day" class="p-2 hover:bg-slate-700 rounded-full transition-colors text-white" title="Next Day">
+                    <span class="text-2xl">→</span>
+                </button>
+            </div>
             <div class="flex flex-col items-center">
                 <span id="date-label" class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Today</span>
             </div>
-            <button id="next-day" class="p-2 hover:bg-slate-700 rounded-full transition-colors text-white">
-                <span class="text-2xl">→</span>
-            </button>
+            <div class="w-24"></div>
         </div>
 
         <!-- DAILY VIEW -->
@@ -97,9 +101,9 @@
                     <h3 class="text-xl font-bold text-white">Sleep Tracker</h3>
                 </div>
                 <div class="flex items-center gap-6">
-                    <input type="range" id="sleep-slider" min="0" max="12" step="0.5" value="7" class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    <input type="range" id="sleep-slider" min="0" max="12" step="0.5" value="0" class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
                     <div class="flex flex-col items-center min-w-[80px]">
-                        <span id="sleep-value" class="text-4xl font-bold text-indigo-600">7</span>
+                        <span id="sleep-value" class="text-4xl font-bold text-indigo-600">0</span>
                         <span class="text-sm text-slate-400">Hours</span>
                     </div>
                 </div>
@@ -124,6 +128,7 @@
                 <div id="monthly-stats" class="space-y-3">
                     <!-- Monthly stats will be inserted here -->
                 </div>
+                <div id="monthly-graphs" class="mt-8"></div>
             </div>
         </div>
 
@@ -276,6 +281,15 @@
                     changeDate(1);
                 });
             }
+            const goTodayBtn = document.getElementById('go-today-btn');
+            if (goTodayBtn) {
+                goTodayBtn.addEventListener('click', () => {
+                    console.log('Go Today clicked');
+                    currentDate = new Date();
+                    switchView('daily');
+                    updateUI();
+                });
+            }
 
             // Sleep slider
             const sleepSlider = document.getElementById('sleep-slider');
@@ -352,7 +366,7 @@
         function toggleProtocol(index) {
             console.log('Toggle protocol called:', index);
             const dayKey = getTodayKey();
-            if (!trackerData[dayKey]) trackerData[dayKey] = { completed: [], sleep: 7 };
+            if (!trackerData[dayKey]) trackerData[dayKey] = { completed: [], sleep: 0 };
             
             const completed = trackerData[dayKey].completed || [];
             const idx = completed.indexOf(index);
@@ -373,7 +387,7 @@
         // Update Sleep
         function updateSleep(hours) {
             const dayKey = getTodayKey();
-            if (!trackerData[dayKey]) trackerData[dayKey] = { completed: [], sleep: 7 };
+            if (!trackerData[dayKey]) trackerData[dayKey] = { completed: [], sleep: 0 };
             trackerData[dayKey].sleep = hours;
             saveData();
         }
@@ -403,7 +417,7 @@
         // Update UI
         function updateUI() {
             const dayKey = getTodayKey();
-            const dayData = trackerData[dayKey] || { completed: [], sleep: 7 };
+            const dayData = trackerData[dayKey] || { completed: [], sleep: 0 };
             
             // Update date display
             const options = { weekday: 'long' };
@@ -430,8 +444,8 @@
             document.getElementById('quote').textContent = quote;
             
             // Update sleep
-            document.getElementById('sleep-slider').value = dayData.sleep || 7;
-            document.getElementById('sleep-value').textContent = dayData.sleep || 7;
+            document.getElementById('sleep-slider').value = (dayData.sleep ?? 0);
+            document.getElementById('sleep-value').textContent = (dayData.sleep ?? 0);
             
             // Render protocols
             renderProtocols();
@@ -441,7 +455,7 @@
         function renderProtocols() {
             console.log('Rendering protocols...');
             const dayKey = getTodayKey();
-            const dayData = trackerData[dayKey] || { completed: [], sleep: 7 };
+            const dayData = trackerData[dayKey] || { completed: [], sleep: 0 };
             const completed = dayData.completed || [];
             
             const list = document.getElementById('protocols-list');
@@ -507,11 +521,16 @@
             }
             
             // Days
+            const sleepValues = [];
+            const taskValues = [];
             for (let day = 1; day <= daysInMonth; day++) {
                 const date = new Date(year, month, day);
                 const key = formatDateKey(date);
                 const data = trackerData[key];
                 const completed = data?.completed?.length || 0;
+                const sleep = data?.sleep ?? 0;
+                sleepValues.push(sleep);
+                taskValues.push(completed);
                 const isToday = formatDateKey(date) === formatDateKey(new Date());
                 
                 let bgColor = 'bg-slate-700/50 text-slate-300';
@@ -525,6 +544,12 @@
                 const btn = document.createElement('button');
                 btn.className = `h-12 rounded-xl flex items-center justify-center font-bold text-sm transition-all hover:scale-105 ${bgColor} ${isToday ? 'ring-2 ring-indigo-500' : ''}`;
                 btn.textContent = day;
+                btn.addEventListener('click', () => {
+                    console.log('Calendar day clicked:', date);
+                    currentDate = date;
+                    switchView('daily');
+                    updateUI();
+                });
                 grid.appendChild(btn);
             }
             
@@ -551,7 +576,31 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+                        }).join('');
+                        // Monthly graphs
+                        const graphsEl = document.getElementById('monthly-graphs');
+                        if (graphsEl) {
+                                const sleepMax = 12;
+                                const taskMax = protocols.length || 1;
+                                const sleepBars = sleepValues.map(v => {
+                                        const h = (v / sleepMax) * 100;
+                                        return `<div class=\"flex-1 relative group\"><div class=\"bg-green-500 w-full rounded-t\" style=\"height:${h}%\"></div><div class=\"absolute inset-0 flex items-start justify-center text-[10px] text-slate-400\">${v}</div></div>`;
+                                }).join('');
+                                const taskBars = taskValues.map(v => {
+                                        const h = (v / taskMax) * 100;
+                                        return `<div class=\"flex-1 relative group\"><div class=\"bg-indigo-500 w-full rounded-t\" style=\"height:${h}%\"></div><div class=\"absolute inset-0 flex items-start justify-center text-[10px] text-slate-400\">${v}</div></div>`;
+                                }).join('');
+                                graphsEl.innerHTML = `
+                                        <div class=\"mb-8\">
+                                            <h3 class=\"text-lg font-semibold mb-2 text-slate-200\">Sleep (hrs)</h3>
+                                            <div class=\"flex items-end gap-[2px] h-32 bg-slate-800 p-2 rounded-lg border border-slate-700\">${sleepBars}</div>
+                                        </div>
+                                        <div class=\"mb-4\">
+                                            <h3 class=\"text-lg font-semibold mb-2 text-slate-200\">Tasks Completed</h3>
+                                            <div class=\"flex items-end gap-[2px] h-32 bg-slate-800 p-2 rounded-lg border border-slate-700\">${taskBars}</div>
+                                        </div>
+                                `;
+                        }
         }
 
         // Toggle Edit Mode
