@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LevelUp — Habit Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+
+    <!-- Navigation Header -->
+    <nav class="sticky top-0 z-30 bg-slate-800/90 backdrop-blur-md border-b border-slate-700 px-4 py-3">
+        <div class="max-w-xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🏆</span>
+                <h1 class="text-xl font-bold text-white">
+                    LevelUp
+                </h1>
+            </div>
+            
+            <div class="flex items-center gap-2 bg-slate-700 rounded-full p-1">
+                <button id="daily-btn" class="p-2 rounded-full transition-all bg-indigo-600 text-white">
+                    <span class="text-xl">📊</span>
+                </button>
+                <button id="monthly-btn" class="p-2 rounded-full transition-all text-slate-400 hover:text-white">
+                    <span class="text-xl">📅</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-xl mx-auto p-4 pb-24">
+        
+        <!-- Date Navigation (Daily View) -->
+        <div id="date-nav" class="flex items-center justify-between mb-6">
+            <button id="prev-day" class="p-2 hover:bg-slate-700 rounded-full transition-colors text-white">
+                <span class="text-2xl">←</span>
+            </button>
+            <div class="flex flex-col items-center">
+                <span id="date-label" class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Today</span>
+            </div>
+            <button id="next-day" class="p-2 hover:bg-slate-700 rounded-full transition-colors text-white">
+                <span class="text-2xl">→</span>
+            </button>
+        </div>
+
+        <!-- DAILY VIEW -->
+        <div id="daily-view">
+            
+            <!-- Hero Card -->
+            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden mb-6">
+                <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-2xl"></div>
+                <div class="relative z-10 flex justify-between items-center">
+                    <div>
+                        <h2 id="day-name" class="text-3xl font-bold mb-1">Thursday</h2>
+                        <p id="day-date" class="text-indigo-100 text-lg">November 21</p>
+                        <div class="flex items-center gap-2 mt-4 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1 w-fit">
+                            <span class="text-lg">🔥</span>
+                            <span id="streak" class="font-semibold">0 Day Streak</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-32 h-32 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="64" cy="64" r="56" stroke="currentColor" stroke-width="12" fill="transparent" class="text-indigo-800/30" />
+                                <circle id="progress-circle" cx="64" cy="64" r="56" stroke="currentColor" stroke-width="12" fill="transparent" stroke-dasharray="351" stroke-dashoffset="351" class="text-white transition-all duration-1000 ease-out" stroke-linecap="round" />
+                            </svg>
+                            <div class="absolute flex flex-col items-center">
+                                <span id="progress-percent" class="text-3xl font-bold">0%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-indigo-200 mt-2 font-medium uppercase tracking-wider">Daily Goal</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quote -->
+            <div class="text-center italic text-slate-300 font-serif px-4 mb-6">
+                "<span id="quote">Nothing will work unless you do.</span>"
+            </div>
+
+            <!-- Protocols List -->
+            <div id="protocols-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Protocol cards will be inserted here -->
+            </div>
+
+            <!-- Sleep Tracker -->
+            <div class="bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-700 mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-2xl">🌙</span>
+                    <h3 class="text-xl font-bold text-white">Sleep Tracker</h3>
+                </div>
+                <div class="flex items-center gap-6">
+                    <input type="range" id="sleep-slider" min="0" max="12" step="0.5" value="7" class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    <div class="flex flex-col items-center min-w-[80px]">
+                        <span id="sleep-value" class="text-4xl font-bold text-indigo-600">7</span>
+                        <span class="text-sm text-slate-400">Hours</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- MONTHLY VIEW -->
+        <div id="monthly-view" class="hidden">
+            <div class="bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-700">
+                <h2 id="month-title" class="text-2xl font-bold text-white mb-6">November 2025</h2>
+                
+                <div class="grid grid-cols-7 gap-2 mb-2 text-center text-slate-400 font-medium text-sm">
+                    <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+                </div>
+
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2 mb-8">
+                    <!-- Calendar will be generated here -->
+                </div>
+
+                <h3 class="text-lg font-semibold mb-4 text-slate-200">Monthly Progress</h3>
+                <div id="monthly-stats" class="space-y-3">
+                    <!-- Monthly stats will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Protocols Section -->
+        <div class="mt-12 border-t border-slate-700 pt-8">
+            <button id="edit-btn" class="flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-indigo-400 transition-colors mx-auto">
+                <span>✏️</span>
+                <span id="edit-label">Customize Habits</span>
+            </button>
+
+            <div id="edit-panel" class="hidden mt-6 bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-lg text-white">Edit Your Habits</h3>
+                    <button id="save-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-bold transition-colors shadow-lg">
+                        <span>💾</span> Save Changes
+                    </button>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="mb-4">
+                        <label class="text-xs font-bold uppercase text-slate-400">Motivational Quote</label>
+                        <input type="text" id="quote-input" class="w-full mt-1 p-3 rounded-lg bg-slate-700 border border-slate-600 text-white focus:border-indigo-500 outline-none transition-all">
+                    </div>
+                    
+                    <label class="text-xs font-bold uppercase text-slate-400">Habits</label>
+                    <div id="edit-protocols-list">
+                        <!-- Edit inputs will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Check if Tauri is available
+        if (!window.__TAURI__) {
+            console.error('Tauri API not available!');
+            alert('Tauri API not loaded. Please restart the app.');
+        }
+
+        const invoke = window.__TAURI__?.core?.invoke;
+
+        // State
+        let protocols = [
+            "Drink Water",
+            "Workout",
+            "Journaling",
+            "No Sugar",
+            "Meditation",
+            "Read 10 Pages",
+            "Healthy Breakfast",
+            "Walk 10k Steps",
+            "Cold Shower",
+            "No Phone 1hr",
+            "Plan Tomorrow",
+            "Gratitude Practice",
+            "Stretch"
+        ];
+        
+        let trackerData = {};
+        let quote = "Nothing will work unless you do.";
+        let currentDate = new Date();
+        let viewMode = 'daily';
+
+        // Helper Functions
+        const formatDateKey = (date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+        const getTodayKey = () => formatDateKey(currentDate);
+        
+        const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
+
+        // Initialize
+        async function init() {
+            console.log('Initializing app...');
+            await loadData();
+            setupEventListeners();
+            updateUI();
+            console.log('App initialized successfully');
+        }
+
+        // Load Data
+        async function loadData() {
+            try {
+                if (!invoke) {
+                    console.warn('Invoke not available, using default data');
+                    return;
+                }
+                const jsonString = await invoke('load_data');
+                const data = JSON.parse(jsonString);
+                if (data.protocols) protocols = data.protocols;
+                if (data.trackerData) trackerData = data.trackerData;
+                if (data.quote) quote = data.quote;
+                console.log('Data loaded:', { protocols: protocols.length, trackerData: Object.keys(trackerData).length });
+            } catch (error) {
+                console.error("Failed to load data:", error);
+            }
+        }
+
+        // Save Data
+        async function saveData() {
+            try {
+                if (!invoke) {
+                    console.warn('Invoke not available, cannot save');
+                    return;
+                }
+                const data = { protocols, trackerData, quote };
+                await invoke('save_data', { data: JSON.stringify(data) });
+                console.log('Data saved successfully');
+            } catch (error) {
+                console.error("Failed to save data:", error);
+            }
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            console.log('Setting up event listeners...');
+            
+            // View mode toggle
+            const dailyBtn = document.getElementById('daily-btn');
+            const monthlyBtn = document.getElementById('monthly-btn');
+            
+            if (dailyBtn) {
+                dailyBtn.addEventListener('click', () => {
+                    console.log('Daily button clicked');
+                    switchView('daily');
+                });
+            }
+            
+            if (monthlyBtn) {
+                monthlyBtn.addEventListener('click', () => {
+                    console.log('Monthly button clicked');
+                    switchView('monthly');
+                });
+            }
+
+            // Date navigation
+            const prevBtn = document.getElementById('prev-day');
+            const nextBtn = document.getElementById('next-day');
+            
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    console.log('Previous day clicked');
+                    changeDate(-1);
+                });
+            }
+            
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    console.log('Next day clicked');
+                    changeDate(1);
+                });
+            }
+
+            // Sleep slider
+            const sleepSlider = document.getElementById('sleep-slider');
+            if (sleepSlider) {
+                sleepSlider.addEventListener('input', (e) => {
+                    console.log('Sleep slider changed:', e.target.value);
+                    document.getElementById('sleep-value').textContent = e.target.value;
+                    updateSleep(parseFloat(e.target.value));
+                });
+            }
+
+            // Edit mode
+            const editBtn = document.getElementById('edit-btn');
+            const saveBtn = document.getElementById('save-btn');
+            
+            if (editBtn) {
+                editBtn.addEventListener('click', () => {
+                    console.log('Edit button clicked');
+                    toggleEditMode();
+                });
+            }
+            
+            if (saveBtn) {
+                saveBtn.addEventListener('click', () => {
+                    console.log('Save button clicked');
+                    saveProtocols();
+                });
+            }
+            
+            console.log('Event listeners set up successfully');
+        }
+
+        // Switch View
+        function switchView(mode) {
+            viewMode = mode;
+            
+            if (mode === 'daily') {
+                document.getElementById('daily-view').classList.remove('hidden');
+                document.getElementById('monthly-view').classList.add('hidden');
+                document.getElementById('date-nav').classList.remove('hidden');
+                
+                const dailyBtn = document.getElementById('daily-btn');
+                const monthlyBtn = document.getElementById('monthly-btn');
+                
+                dailyBtn.classList.add('bg-indigo-600', 'text-white');
+                dailyBtn.classList.remove('text-slate-400');
+                monthlyBtn.classList.remove('bg-indigo-600', 'text-white');
+                monthlyBtn.classList.add('text-slate-400');
+            } else {
+                document.getElementById('daily-view').classList.add('hidden');
+                document.getElementById('monthly-view').classList.remove('hidden');
+                document.getElementById('date-nav').classList.add('hidden');
+                
+                const dailyBtn = document.getElementById('daily-btn');
+                const monthlyBtn = document.getElementById('monthly-btn');
+                
+                monthlyBtn.classList.add('bg-indigo-600', 'text-white');
+                monthlyBtn.classList.remove('text-slate-400');
+                dailyBtn.classList.remove('bg-indigo-600', 'text-white');
+                dailyBtn.classList.add('text-slate-400');
+                
+                renderMonthlyView();
+            }
+        }
+
+        // Change Date
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            currentDate = new Date(currentDate);
+            updateUI();
+        }
+
+        // Toggle Protocol
+        function toggleProtocol(index) {
+            console.log('Toggle protocol called:', index);
+            const dayKey = getTodayKey();
+            if (!trackerData[dayKey]) trackerData[dayKey] = { completed: [], sleep: 7 };
+            
+            const completed = trackerData[dayKey].completed || [];
+            const idx = completed.indexOf(index);
+            
+            if (idx > -1) {
+                completed.splice(idx, 1);
+                console.log('Unchecked protocol:', index);
+            } else {
+                completed.push(index);
+                console.log('Checked protocol:', index);
+            }
+            
+            trackerData[dayKey].completed = completed;
+            saveData();
+            updateUI();
+        }
+
+        // Update Sleep
+        function updateSleep(hours) {
+            const dayKey = getTodayKey();
+            if (!trackerData[dayKey]) trackerData[dayKey] = { completed: [], sleep: 7 };
+            trackerData[dayKey].sleep = hours;
+            saveData();
+        }
+
+        // Calculate Streak
+        function calculateStreak() {
+            let streak = 0;
+            const today = new Date();
+            
+            for (let i = 0; i < 365; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const key = formatDateKey(d);
+                const data = trackerData[key];
+                
+                if (data && data.completed && data.completed.length > 0) {
+                    streak++;
+                } else if (i === 0 && (!data || !data.completed || data.completed.length === 0)) {
+                    continue;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        // Update UI
+        function updateUI() {
+            const dayKey = getTodayKey();
+            const dayData = trackerData[dayKey] || { completed: [], sleep: 7 };
+            
+            // Update date display
+            const options = { weekday: 'long' };
+            document.getElementById('day-name').textContent = currentDate.toLocaleDateString('en-US', options);
+            document.getElementById('day-date').textContent = currentDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+            
+            const isToday = formatDateKey(currentDate) === formatDateKey(new Date());
+            document.getElementById('date-label').textContent = isToday ? 'Today' : 'Reviewing';
+            
+            // Update streak
+            document.getElementById('streak').textContent = `${calculateStreak()} Day Streak`;
+            
+            // Update progress
+            const completed = dayData.completed?.length || 0;
+            const total = protocols.length;
+            const percent = Math.round((completed / total) * 100);
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            
+            const circle = document.getElementById('progress-circle');
+            const offset = 351 - (351 * percent) / 100;
+            circle.style.strokeDashoffset = offset;
+            
+            // Update quote
+            document.getElementById('quote').textContent = quote;
+            
+            // Update sleep
+            document.getElementById('sleep-slider').value = dayData.sleep || 7;
+            document.getElementById('sleep-value').textContent = dayData.sleep || 7;
+            
+            // Render protocols
+            renderProtocols();
+        }
+
+        // Render Protocols
+        function renderProtocols() {
+            console.log('Rendering protocols...');
+            const dayKey = getTodayKey();
+            const dayData = trackerData[dayKey] || { completed: [], sleep: 7 };
+            const completed = dayData.completed || [];
+            
+            const list = document.getElementById('protocols-list');
+            if (!list) {
+                console.error('protocols-list element not found!');
+                return;
+            }
+            
+            list.innerHTML = '';
+            
+            protocols.forEach((protocol, idx) => {
+                const isCompleted = completed.includes(idx);
+                const card = document.createElement('div');
+                card.className = `group cursor-pointer p-4 rounded-2xl border-2 transition-all duration-200 flex items-center justify-between ${
+                    isCompleted 
+                        ? 'bg-green-900/30 border-green-600' 
+                        : 'bg-slate-800 border-slate-700 hover:border-indigo-500'
+                }`;
+                
+                // Use addEventListener instead of onclick
+                card.addEventListener('click', () => {
+                    console.log('Protocol card clicked:', idx, protocol);
+                    toggleProtocol(idx);
+                });
+                
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                            isCompleted ? 'bg-green-500 text-white' : 'bg-slate-700 text-slate-400'
+                        }">
+                            ${isCompleted ? '✓' : ''}
+                        </div>
+                        <span class="font-medium text-lg ${isCompleted ? 'text-green-300' : 'text-slate-200'}">
+                            ${protocol}
+                        </span>
+                    </div>
+                    ${isCompleted ? '<div class="text-xs font-bold text-green-400">+10 PTS</div>' : ''}
+                `;
+                
+                list.appendChild(card);
+            });
+            
+            console.log('Rendered', protocols.length, 'protocol cards');
+        }
+
+        // Render Monthly View
+        function renderMonthlyView() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('month-title').textContent = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            const daysInMonth = getDaysInMonth(year, month);
+            const firstDay = new Date(year, month, 1).getDay();
+            
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+            
+            // Blanks
+            for (let i = 0; i < firstDay; i++) {
+                const blank = document.createElement('div');
+                grid.appendChild(blank);
+            }
+            
+            // Days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const key = formatDateKey(date);
+                const data = trackerData[key];
+                const completed = data?.completed?.length || 0;
+                const isToday = formatDateKey(date) === formatDateKey(new Date());
+                
+                let bgColor = 'bg-slate-700/50 text-slate-300';
+                if (completed > 0) {
+                    const intensity = completed / protocols.length;
+                    if (intensity < 0.3) bgColor = 'bg-green-900/50 text-green-300';
+                    else if (intensity < 0.7) bgColor = 'bg-green-700/70 text-white';
+                    else bgColor = 'bg-green-500 text-white';
+                }
+                
+                const btn = document.createElement('button');
+                btn.className = `h-12 rounded-xl flex items-center justify-center font-bold text-sm transition-all hover:scale-105 ${bgColor} ${isToday ? 'ring-2 ring-indigo-500' : ''}`;
+                btn.textContent = day;
+                grid.appendChild(btn);
+            }
+            
+            // Monthly stats
+            const statsEl = document.getElementById('monthly-stats');
+            statsEl.innerHTML = protocols.map((p, idx) => {
+                let count = 0;
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const k = formatDateKey(new Date(year, month, d));
+                    if (trackerData[k]?.completed?.includes(idx)) count++;
+                }
+                const rate = Math.round((count / daysInMonth) * 100);
+                
+                return `
+                    <div class="flex items-center gap-3 text-sm">
+                        <span class="w-8 font-mono text-slate-400">${rate}%</span>
+                        <div class="flex-1">
+                            <div class="flex justify-between mb-1">
+                                <span class="truncate max-w-[150px] text-slate-300">${p}</span>
+                            </div>
+                            <div class="h-3 w-full bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-500 transition-all duration-500" style="width: ${rate}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Toggle Edit Mode
+        function toggleEditMode() {
+            const panel = document.getElementById('edit-panel');
+            const label = document.getElementById('edit-label');
+            
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                label.textContent = 'Cancel Editing';
+                
+                // Populate edit fields
+                document.getElementById('quote-input').value = quote;
+                const editList = document.getElementById('edit-protocols-list');
+                editList.innerHTML = protocols.map((p, i) => `
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-6 text-slate-400 font-mono text-sm">${i + 1}.</span>
+                        <input type="text" data-index="${i}" value="${p}" class="protocol-input flex-1 p-2 rounded-lg bg-slate-700 border border-slate-600 text-white focus:border-indigo-500 outline-none">
+                    </div>
+                `).join('');
+            } else {
+                panel.classList.add('hidden');
+                label.textContent = 'Customize Habits';
+            }
+        }
+
+        // Save Protocols
+        function saveProtocols() {
+            quote = document.getElementById('quote-input').value;
+            
+            const inputs = document.querySelectorAll('.protocol-input');
+            inputs.forEach(input => {
+                const idx = parseInt(input.dataset.index);
+                protocols[idx] = input.value;
+            });
+            
+            saveData();
+            toggleEditMode();
+            updateUI();
+        }
+
+        // Make functions global for onclick
+        window.toggleProtocol = toggleProtocol;
+
+        // Start app
+        console.log('Starting app initialization...');
+        
+        // Wait for DOM to be ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
